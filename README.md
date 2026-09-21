@@ -324,4 +324,4 @@ npm run dev             # http://localhost:5173
 
 ## License
 
-[MIT](LICENSE) — © 2026 Parag Agarwal.
+[Apache License 2.0](LICENSE) — © 2026 Parag Agarwal.

@@ -3,7 +3,7 @@ name = "open-aeo"
 version = "0.6.0"
 description = "Open AEO MVP backend: Core (SQLite locally, Postgres-capable via DATABASE_URL) + AEO agent (ADK) + FastAPI"
 readme = "README.md"
-license = "MIT"
+license = "Apache-2.0"
 authors = [{ name = "Parag Agarwal" }]
 requires-python = ">=3.10"
 dependencies = [
