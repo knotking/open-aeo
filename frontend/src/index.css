@@ -1,0 +1,107 @@
+:root {
+  --text: #3f3f46;
+  --text-h: #09090b;
+  --bg: #fff;
+  --border: #e4e4e7;
+  --muted: #71717a;
+  --accent: #2563eb;
+  --danger: #dc2626;
+  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font: 15px/1.5 var(--sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #d4d4d8;
+    --text-h: #fafafa;
+    --bg: #18181b;
+    --border: #3f3f46;
+    --muted: #a1a1aa;
+    --accent: #60a5fa;
+  }
+}
+
+/* Explicit theme choice (ThemeToggle -> useTheme -> data-theme on <html>) always
+   wins over the OS preference above — "system" leaves data-theme unset/"system"-
+   resolved and falls through to the @media block instead. */
+:root[data-theme="light"] {
+  --text: #3f3f46;
+  --text-h: #09090b;
+  --bg: #fff;
+  --border: #e4e4e7;
+  --muted: #71717a;
+  --accent: #2563eb;
+}
+
+:root[data-theme="dark"] {
+  --text: #d4d4d8;
+  --text-h: #fafafa;
+  --bg: #18181b;
+  --border: #3f3f46;
+  --muted: #a1a1aa;
+  --accent: #60a5fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+button.link {
+  border: none;
+  background: none;
+  color: var(--accent);
+  padding: 0;
+}
+
+input,
+select {
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: var(--bg);
+  color: var(--text);
+}

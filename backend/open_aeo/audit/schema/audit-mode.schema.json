@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-aeo.dev/schemas/audit-mode.json",
+  "title": "AuditModeDefinition",
+  "type": "object",
+  "required": ["id", "name", "max_pages", "js_rendering", "tiers_included", "severities_included"],
+  "properties": {
+    "id": { "enum": ["quick", "fast", "standard", "deep"] },
+    "name": { "type": "string" },
+    "target_time_seconds": { "type": ["number", "null"] },
+    "max_pages": { "type": ["integer", "null"] },
+    "js_rendering": { "type": "boolean" },
+    "tiers_included": {
+      "type": "array",
+      "items": { "enum": ["fast", "full"] },
+      "minItems": 1
+    },
+    "severities_included": {
+      "type": "array",
+      "items": { "enum": ["critical", "high", "medium", "low"] },
+      "minItems": 1
+    },
+    "external_api_call_budget": {
+      "description": "Max external-API-backed checks (llm_grounding_client, search_api, reddit_client, knowledge_graph_client, github_api) to run per audit. null = unlimited.",
+      "type": ["integer", "null"]
+    },
+    "competitive_benchmarking": { "type": "boolean", "default": false },
+    "llm_answer_simulation": { "type": "boolean", "default": false }
+  },
+  "additionalProperties": false
+}

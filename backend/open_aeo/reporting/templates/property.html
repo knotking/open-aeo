@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% import "_macros.html" as macros %}
+{% block title %}Property Report — {{ property.company_domain }}{% endblock %}
+{% block content %}
+<p class="eyebrow">Property Report</p>
+<h1>{{ property.company_name }}</h1>
+<p class="subtitle">{{ property.company_domain }} — current state as of {{ generated_at | dt }}</p>
+
+<h2>Latest AEO Agent run</h2>
+{% if latest_agent_run %}
+<div class="meta-row">
+  <span>Run #{{ latest_agent_run.run_id }}, completed {{ latest_agent_run.completed_at | dt }}</span>
+</div>
+<div class="meta-row">
+  <span>Discoverability: <strong>{{ "%.0f"|format((latest_agent_run.summary.discoverability or 0) * 100) }}%</strong></span>
+  <span>Citation rate: <strong>{{ "%.0f"|format((latest_agent_run.summary.citation_rate or 0) * 100) }}%</strong></span>
+  <span>Authority: <strong>{{ "%.0f"|format((latest_agent_run.summary.authority or 0) * 100) }}%</strong></span>
+  {% if latest_agent_run.summary.brand_sentiment and latest_agent_run.summary.brand_sentiment.classified_count %}
+  <span>Positive sentiment: <strong>{{ "%.0f"|format(latest_agent_run.summary.brand_sentiment.positive_pct * 100) }}%</strong></span>
+  {% endif %}
+</div>
+{% else %}
+<p class="skipped">No AEO Agent run yet for this property.</p>
+{% endif %}
+
+<h2>Latest Audit Framework run</h2>
+{% if latest_audit_run %}
+<div class="meta-row">
+  <span>Run #{{ latest_audit_run.run_id }}, {{ latest_audit_run.mode }} mode, {{ latest_audit_run.created_at | dt }}</span>
+</div>
+<div class="card hero-card">
+  {{ macros.score_gauge(latest_audit_run.overall_score, latest_audit_run.overall_verdict) }}
+  <div class="hero-metrics">
+    <span class="badge verdict-{{ latest_audit_run.overall_verdict }}">{{ latest_audit_run.overall_verdict | replace("_", " ") }}</span>
+  </div>
+</div>
+{% else %}
+<p class="skipped">No Audit Framework run yet for this property.</p>
+{% endif %}
+
+<h2>Current backlog ({{ backlog | length }})</h2>
+{% if backlog %}
+  {% set shown_backlog = backlog[:10] if level == "simple" else backlog %}
+  {% for r in shown_backlog %}
+  {% set prio_class = "verdict-fail" if r.priority in ("critical", "high") else ("verdict-warning" if r.priority == "medium" else "") %}
+  <div class="card" style="border-left: 4px solid var({{ '--bad' if r.priority in ('critical', 'high') else ('--warn' if r.priority == 'medium' else '--border') }});">
+    <span class="badge">{{ r.surface | replace("_", " ") }}</span><span class="badge {{ prio_class }}">{{ r.priority }}</span>{% if level != "simple" %}<span class="badge">{{ r.status }}</span>{% endif %}
+    <h3>{{ r.title }}</h3>
+    {% if level != "simple" %}<p>{{ r.description }}</p>{% endif %}
+  </div>
+  {% endfor %}
+  {% if level == "simple" and backlog | length > 10 %}
+  <p class="skipped">+ {{ backlog | length - 10 }} more — see the full report for the rest.</p>
+  {% endif %}
+{% else %}
+<p class="skipped">No recommendations yet.</p>
+{% endif %}
+
+{% if level != "simple" %}
+<h2>Full reports</h2>
+<p class="subtitle">The complete evidence behind the summaries above.</p>
+<div class="meta-row">
+  {% if latest_agent_run %}
+  <span><a href="{{ base_url }}/api/runs/{{ latest_agent_run.run_id }}/report?level=deep" target="_blank" rel="noopener">Full AEO Agent report →</a></span>
+  {% endif %}
+  {% if latest_audit_run %}
+  <span><a href="{{ base_url }}/api/audits/{{ latest_audit_run.run_id }}/report?level=deep" target="_blank" rel="noopener">Full Audit Framework report →</a></span>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,128 @@
+{
+  "id": "external_signals",
+  "name": "External / Community Signals",
+  "weight": 5,
+  "rationale": {
+    "why_it_matters": "Organic, unprompted mentions in independent spaces (Reddit, forums, review platforms) are a harder-to-game trust signal than anything on the brand's own site, and increasingly what answer engines surface directly.",
+    "llm_use": "Community discussion is directly ingested by grounded LLM tools as a citation source.",
+    "search_engine_use": "Forum/community content increasingly ranks directly in search results (e.g. Reddit threads in Google results).",
+    "answer_engine_use": "Answer engines frequently cite Reddit/forum threads directly for recommendation-style queries."
+  },
+  "checks": [
+    {
+      "id": "reddit_organic_mention_rate",
+      "description": "Brand is mentioned in domain-free, problem-space Reddit searches.",
+      "expected_value": "≥1 organic mention across sampled searches.",
+      "severity": "high",
+      "tier": "full",
+      "engine": "reddit_client",
+      "evidence_type": "url_list",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.7,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Domain-free searches for this problem space surface active Reddit discussion, but this brand is rarely or never mentioned in it.",
+        "business_impact": "Reddit is increasingly surfaced directly by answer engines for recommendation-style queries; absence here is a real visibility gap.",
+        "how_to_fix": "Participate authentically in relevant subreddits; earn organic mentions rather than seeding them artificially.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "reddit_sentiment",
+      "description": "Sentiment of organic mentions found on Reddit.",
+      "expected_value": "Net positive or neutral.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "llm_classifier",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.7,
+      "depends_on": ["reddit_organic_mention_rate"],
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Organic mentions found skew negative.",
+        "business_impact": "Negative organic sentiment can actively steer AI-assisted buyers away, not just fail to help.",
+        "how_to_fix": "Address the specific negative themes found (product issues, support experience, etc.) — this is a product/support fix, not a content fix.",
+        "estimated_effort": "L"
+      }
+    },
+    {
+      "id": "forum_devcommunity_mentions",
+      "description": "Mentions on Stack Overflow, Hacker News, or niche industry forums.",
+      "expected_value": "Present for relevant categories.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "search_api",
+      "evidence_type": "url_list",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.75,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No mentions found on developer/industry-specific forums relevant to this category.",
+        "business_impact": "For dev-facing or technical products, these communities are a primary AI-citation source.",
+        "how_to_fix": "Engage authentically where the target audience already discusses this problem space.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "review_platform_ratings",
+      "description": "Presence and rating on relevant review platforms (G2, Capterra, Trustpilot).",
+      "expected_value": "Present, with a rating above the category median.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "search_api",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.8,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No presence, or a below-median rating, on relevant review platforms.",
+        "business_impact": "Review platform data is commonly surfaced directly by comparison-style AI queries.",
+        "how_to_fix": "Claim relevant review-platform profiles and actively (and honestly) solicit reviews from real users.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "developer_community_presence",
+      "description": "GitHub activity/stars, for developer-facing products.",
+      "expected_value": "Active and maintained.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "github_api",
+      "evidence_type": "count",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.9,
+      "modes": ["deep"],
+      "recommendation_template": {
+        "root_cause": "Low or no GitHub activity for a developer-facing product.",
+        "business_impact": "Only relevant for dev-facing products; a strong signal of legitimacy and maintenance to that specific audience.",
+        "how_to_fix": "Maintain visible, active open-source presence where genuinely applicable to the product.",
+        "estimated_effort": "L"
+      }
+    },
+    {
+      "id": "press_media_mentions",
+      "description": "Independent press coverage within the past 12 months.",
+      "expected_value": "Present.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "search_api",
+      "evidence_type": "url_list",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.75,
+      "modes": ["deep"],
+      "recommendation_template": {
+        "root_cause": "No independent press coverage found in the past year.",
+        "business_impact": "Press coverage is both a citation source and an Entity Authority reinforcement signal.",
+        "how_to_fix": "Pursue genuine press coverage tied to real news (launches, funding, research) rather than manufactured PR.",
+        "estimated_effort": "L"
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "internal_linking",
+  "name": "Internal Linking & Architecture",
+  "weight": 2,
+  "rationale": {
+    "why_it_matters": "Affects both crawl efficiency and how confidently an LLM can infer topical relationships between pages — lowest weight because it's an enabling factor with the least direct effect on citation likelihood.",
+    "llm_use": "Internal link structure helps establish topical relationships an LLM might otherwise have to infer.",
+    "search_engine_use": "Click depth and internal link equity are long-standing ranking inputs.",
+    "answer_engine_use": "Minimal direct effect; mostly relevant via crawl completeness."
+  },
+  "checks": [
+    {
+      "id": "click_depth_to_key_pages",
+      "description": "Key pages are reachable within a small number of clicks from the homepage.",
+      "expected_value": "≤3 clicks.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "crawler",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "One or more key pages are buried more than 3 clicks from the homepage.",
+        "business_impact": "Deep pages get less crawl attention and internal link equity.",
+        "how_to_fix": "Add links from higher-level hub pages to reduce click depth to key pages.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "anchor_text_descriptiveness",
+      "description": "Internal links use descriptive anchor text rather than generic phrases like 'click here'.",
+      "expected_value": "≥90% descriptive.",
+      "severity": "low",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Many internal links use generic anchor text instead of descriptive phrases.",
+        "business_impact": "Descriptive anchors help both crawlers and LLMs understand what a linked page is about before visiting it.",
+        "how_to_fix": "Replace generic anchor text with descriptive phrases matching the destination page's topic.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "contextual_cross_linking",
+      "description": "Related content links to other related content.",
+      "expected_value": "Present for topically-related pages.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "entity_extractor",
+      "evidence_type": "extracted_object",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.7,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Topically-related pages don't link to each other.",
+        "business_impact": "Cross-linking reinforces topical clusters, which helps engines infer subject-matter breadth and depth.",
+        "how_to_fix": "Add contextual links between genuinely related content pages.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "navigation_clarity",
+      "description": "Primary navigation reflects the site's actual content taxonomy.",
+      "expected_value": "Matches content taxonomy.",
+      "severity": "low",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.8,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Primary navigation doesn't reflect the site's actual content structure.",
+        "business_impact": "Misleading navigation weakens both user and crawler understanding of site architecture.",
+        "how_to_fix": "Align navigation labels/structure with the real content taxonomy.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "breadcrumb_presence_accuracy",
+      "description": "Visible breadcrumbs matching the real navigation path.",
+      "expected_value": "Present and accurate.",
+      "severity": "low",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No visible breadcrumbs, or they don't match the real page hierarchy.",
+        "business_impact": "Breadcrumbs help both users and crawlers understand page hierarchy at a glance.",
+        "how_to_fix": "Add accurate visible breadcrumbs matching the real navigation path.",
+        "estimated_effort": "S"
+      }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "content_quality",
+  "name": "Content Quality & Depth",
+  "weight": 8,
+  "rationale": {
+    "why_it_matters": "Thin, generic, or duplicate content is both a poor citation candidate and a poor user experience — necessary but not sufficient without Answerability/Semantics on top of it.",
+    "llm_use": "LLMs weigh originality and depth when selecting which of several similar sources to cite.",
+    "search_engine_use": "Content depth and originality are long-standing ranking factors, especially against thin/duplicate content.",
+    "answer_engine_use": "Prefer sources with concrete, original detail over generic restatements."
+  },
+  "checks": [
+    {
+      "id": "content_depth_vs_complexity",
+      "description": "Content length/detail is appropriate to the topic — not padded, not thin.",
+      "expected_value": "Matches the category benchmark for the topic.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "llm_classifier",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.65,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Content is either padded well beyond what the topic needs, or too thin to substantively address it.",
+        "business_impact": "Both extremes weaken citation-worthiness relative to appropriately-scoped competing content.",
+        "how_to_fix": "Expand thin pages with substantive detail; trim padded pages to their actual content.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "content_originality",
+      "description": "Content is not duplicated/boilerplate across the site or scraped elsewhere.",
+      "expected_value": "No significant duplication detected.",
+      "severity": "high",
+      "tier": "full",
+      "engine": "embedding_similarity",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.7,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Significant portions of content closely duplicate other pages on the site or content found elsewhere.",
+        "business_impact": "Duplicate content dilutes citation-worthiness and can actively suppress indexing.",
+        "how_to_fix": "Consolidate or rewrite duplicated pages so each covers genuinely distinct ground.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "original_data_examples",
+      "description": "Content uses original research, data, or concrete examples rather than generic claims.",
+      "expected_value": "≥1 original data point per major claim.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "llm_classifier",
+      "evidence_type": "extracted_object",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.65,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Major claims are made without supporting original data, examples, or evidence.",
+        "business_impact": "Unsupported claims are weaker citation candidates than evidence-backed ones.",
+        "how_to_fix": "Back key claims with original data, case studies, or concrete examples.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "multimedia_support",
+      "description": "Images have alt text; video has transcripts.",
+      "expected_value": "≥90% coverage.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Many images are missing alt text, or video content has no transcript.",
+        "business_impact": "Non-text content is invisible to text-based crawlers and LLM ingestion without these fallbacks.",
+        "how_to_fix": "Add descriptive alt text to images and transcripts to video content.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "readability",
+      "description": "Reading level is appropriate for the target audience.",
+      "expected_value": "Within the target readability band — not needlessly complex or oversimplified.",
+      "severity": "low",
+      "tier": "fast",
+      "engine": "heuristic",
+      "evidence_type": "count",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.85,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Readability score falls outside the appropriate band for the audience (too dense or too simplistic).",
+        "business_impact": "Minor — mostly a user-experience signal, weak direct effect on AI citation.",
+        "how_to_fix": "Adjust sentence/paragraph complexity to match the target audience.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "topical_coverage_breadth",
+      "description": "Content-cluster completeness for the product category — the site's core sub-topics are covered.",
+      "expected_value": "Covers the category's core sub-topics.",
+      "severity": "high",
+      "tier": "full",
+      "engine": "entity_extractor",
+      "evidence_type": "extracted_object",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.65,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Significant sub-topics within the site's product category have no dedicated content.",
+        "business_impact": "Gaps in topical coverage are gaps in the query space where competitors can be cited instead.",
+        "how_to_fix": "Build a content map of the category's core sub-topics and fill the identified gaps.",
+        "estimated_effort": "L"
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "id": "crawlability",
+  "name": "Crawlability & Indexability",
+  "weight": 10,
+  "rationale": {
+    "why_it_matters": "Foundational gate — nothing else in this framework matters if crawlers and AI agents can't reach the content at all.",
+    "llm_use": "Web-grounding tools can only cite what they can fetch.",
+    "search_engine_use": "Can't index unreachable or blocked content.",
+    "answer_engine_use": "Answer-engine crawlers respect the same reachability constraints as search crawlers."
+  },
+  "checks": [
+    {
+      "id": "robots_txt_validity",
+      "description": "robots.txt is present, parses correctly, and doesn't blanket-block the site.",
+      "expected_value": "Valid, and allows key paths.",
+      "severity": "critical",
+      "tier": "fast",
+      "engine": "crawler",
+      "evidence_type": "text_snippet",
+      "scoring_type": "binary",
+      "critical_gate": true,
+      "gate_floor": 20,
+      "gate_cap": 40,
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "robots.txt is missing, malformed, or disallows crawling of key paths.",
+        "business_impact": "A blocked crawler means total invisibility to that crawler's index or training/retrieval pipeline, regardless of content quality.",
+        "how_to_fix": "Publish a valid robots.txt that explicitly allows crawling of public content paths.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "sitemap_xml_presence_validity",
+      "description": "sitemap.xml is present and valid XML with a reasonable URL count.",
+      "expected_value": "Valid, non-empty.",
+      "severity": "critical",
+      "tier": "fast",
+      "engine": "crawler",
+      "evidence_type": "count",
+      "scoring_type": "binary",
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No sitemap.xml found, or it fails to parse as valid XML.",
+        "business_impact": "Sitemaps are the primary mechanism for reliable, complete crawl discovery beyond what internal links surface.",
+        "how_to_fix": "Generate and publish a valid XML sitemap, referenced from robots.txt.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "sitemap_coverage",
+      "description": "Percent of actually-crawled pages present in the sitemap.",
+      "expected_value": "≥95% coverage.",
+      "severity": "high",
+      "tier": "full",
+      "engine": "crawler",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.9,
+      "depends_on": ["sitemap_xml_presence_validity"],
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "A meaningful share of real pages found during crawl aren't listed in the sitemap.",
+        "business_impact": "Pages missing from the sitemap rely entirely on internal linking for discovery, which is less reliable.",
+        "how_to_fix": "Regenerate the sitemap to include all indexable pages, ideally via automated generation tied to the CMS.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "canonical_tag_correctness",
+      "description": "Every sampled page has a self-consistent canonical tag.",
+      "expected_value": "100% of sampled pages.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.95,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Pages are missing canonical tags, or the canonical points to the wrong URL.",
+        "business_impact": "Incorrect canonicalization can split authority/citation signals across duplicate URLs.",
+        "how_to_fix": "Ensure every page emits a correct, self-referencing (or intentionally cross-referencing) canonical tag.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "http_status_health",
+      "description": "No 4xx/5xx responses on key pages.",
+      "expected_value": "Zero errors on sampled key pages.",
+      "severity": "critical",
+      "tier": "full",
+      "engine": "crawler",
+      "evidence_type": "count",
+      "scoring_type": "penalty_curve",
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.95,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "One or more key pages return a 4xx or 5xx status.",
+        "business_impact": "Broken key pages are removed from indexes/retrieval entirely.",
+        "how_to_fix": "Fix or redirect every broken URL found; monitor for recurrence.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "redirect_chain_length",
+      "description": "Redirect chains are kept minimal.",
+      "expected_value": "≤1 redirect hop.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "crawler",
+      "evidence_type": "count",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Some URLs redirect through multiple hops before reaching their final destination.",
+        "business_impact": "Long redirect chains waste crawl budget and can cause some crawlers to give up before reaching content.",
+        "how_to_fix": "Update internal links and redirect rules to point directly at final URLs.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "orphan_page_detection",
+      "description": "No critical pages are unreachable via internal links or the sitemap.",
+      "expected_value": "Zero orphaned key pages.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "crawler",
+      "evidence_type": "url_list",
+      "scoring_type": "penalty_curve",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.85,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Key pages exist but aren't linked from anywhere crawlable and aren't in the sitemap.",
+        "business_impact": "Orphaned pages are effectively undiscoverable regardless of their own content quality.",
+        "how_to_fix": "Add internal links to orphaned pages from relevant hub/nav pages, and include them in the sitemap.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "js_render_content_parity",
+      "description": "Content present in raw HTML matches content after JavaScript execution.",
+      "expected_value": "≥90% parity.",
+      "severity": "high",
+      "tier": "full",
+      "engine": "js_renderer",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.85,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Significant content only appears after JavaScript execution and isn't present in the raw HTML response.",
+        "business_impact": "Crawlers/LLM retrieval tools that don't execute JS (many don't, or do so unreliably) miss this content entirely.",
+        "how_to_fix": "Server-side render or statically generate key content instead of relying solely on client-side rendering.",
+        "estimated_effort": "L"
+      }
+    }
+  ]
+}

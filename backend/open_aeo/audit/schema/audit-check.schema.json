@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-aeo.dev/schemas/audit-check.json",
+  "title": "AuditCheckDefinition",
+  "type": "object",
+  "required": [
+    "id", "description", "expected_value", "severity", "tier",
+    "engine", "evidence_type", "scoring_type"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "description": { "type": "string" },
+    "expected_value": { "type": "string" },
+    "severity": { "enum": ["critical", "high", "medium", "low"] },
+    "tier": { "enum": ["fast", "full"] },
+    "engine": {
+      "enum": [
+        "crawler", "html_parser", "dom_parser", "js_renderer", "schema_parser",
+        "entity_extractor", "knowledge_graph_client", "llm_classifier",
+        "llm_grounding_client", "search_api", "reddit_client", "github_api",
+        "performance_analyzer", "embedding_similarity", "heuristic"
+      ]
+    },
+    "evidence_type": {
+      "enum": ["boolean", "count", "ratio", "extracted_object", "screenshot", "text_snippet", "url_list"]
+    },
+    "scoring_type": { "enum": ["binary", "linear", "bucketed", "penalty_curve"] },
+    "critical_gate": { "type": "boolean", "default": false },
+    "gate_floor": { "type": "number", "default": 20 },
+    "gate_cap": { "type": "number", "default": 40 },
+    "bonus": { "type": "boolean", "default": false },
+    "bonus_points": { "type": "number", "default": 0 },
+    "check_weight_within_category": { "type": "number", "minimum": 0, "maximum": 1 },
+    "confidence_default": { "type": "number", "minimum": 0, "maximum": 1 },
+    "depends_on": { "type": "array", "items": { "type": "string" } },
+    "modes": {
+      "type": "array",
+      "items": { "enum": ["quick", "fast", "standard", "deep"] }
+    },
+    "recommendation_template": {
+      "type": "object",
+      "properties": {
+        "root_cause": { "type": "string" },
+        "business_impact": { "type": "string" },
+        "how_to_fix": { "type": "string" },
+        "estimated_effort": { "enum": ["S", "M", "L"] }
+      }
+    }
+  },
+  "additionalProperties": false
+}

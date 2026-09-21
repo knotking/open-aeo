@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}Open AEO Report{% endblock %}</title>
+<style>
+  :root {
+    --paper: #faf9f5; --surface: #ffffff; --ink: #16161f; --text: #3a3a44; --muted: #7c7c88;
+    --border: #e7e4db; --border-soft: #f0eee6;
+    --accent: #2451c4; --accent-soft: #eaf0fd; --accent-ink: #1b3d99;
+    --good: #157a3d; --good-soft: #e6f6ec;
+    --warn: #a8590f; --warn-soft: #fbf0df;
+    --bad: #c31432; --bad-soft: #fbe8ec;
+    --serif: ui-serif, Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+    --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #131318; --surface: #1a1a22; --ink: #f4f4f7; --text: #cfcfd8; --muted: #93939f;
+      --border: #2d2d38; --border-soft: #232330;
+      --accent: #7c9df5; --accent-soft: #202b47; --accent-ink: #a9c1fa;
+      --good: #3ecb7e; --good-soft: #17301f;
+      --warn: #e3a44c; --warn-soft: #332512;
+      --bad: #ef5c78; --bad-soft: #3a1620;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    font: 15px/1.65 var(--sans);
+    color: var(--text); background: var(--paper);
+    max-width: 880px; margin: 0 auto; padding: 0 32px 90px;
+  }
+  ::selection { background: var(--accent-soft); color: var(--accent-ink); }
+
+  .report-topbar {
+    height: 6px; margin: 0 -32px 0; background: linear-gradient(90deg, var(--accent), var(--good) 130%);
+  }
+  .print-hint {
+    font-size: 12px; color: var(--muted); margin: 0 0 28px; padding: 12px 0 16px;
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 12px;
+  }
+  .print-hint .brandmark { font-weight: 700; letter-spacing: 0.04em; color: var(--ink); }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font: 700 11px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); margin: 28px 0 10px;
+  }
+  .eyebrow::before { content: ""; width: 16px; height: 2px; background: var(--accent); border-radius: 2px; }
+
+  h1, h2, h3 { color: var(--ink); font-family: var(--serif); font-weight: 700; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 {
+    font-size: 20px; margin: 40px 0 14px; padding-top: 18px; border-top: 1px solid var(--border-soft);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  h2::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  h3 { font-size: 15.5px; font-family: var(--sans); font-weight: 650; margin: 0 0 8px; }
+
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+  .meta-row { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 20px; font-size: 13px; color: var(--muted); align-items: center; }
+  .meta-row strong { color: var(--ink); font-weight: 650; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; table-layout: fixed; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border-soft); overflow-wrap: break-word; }
+  th { color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.05em; border-bottom: 1.5px solid var(--border); }
+  tbody tr:nth-child(even) { background: var(--border-soft); }
+  .evidence-cell { color: var(--muted); font-size: 12px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 22px; margin-bottom: 14px; break-inside: avoid;
+    box-shadow: 0 1px 2px rgba(20, 20, 30, 0.04);
+  }
+  .card.hero-card {
+    background: linear-gradient(155deg, var(--accent-soft), var(--surface) 65%);
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: 22px 26px;
+  }
+  .hero-metrics { flex: 1; min-width: 220px; }
+
+  .badge {
+    display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 11px; margin-right: 6px;
+    font: 650 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: 0.03em;
+    color: var(--muted); background: var(--border-soft); border: 1px solid transparent;
+  }
+  .score { font: 700 46px/1 var(--serif); color: var(--ink); margin-right: 14px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+
+  .verdict-pass_excellent, .verdict-pass_good { color: var(--good); background: var(--good-soft); }
+  .verdict-warning { color: var(--warn); background: var(--warn-soft); }
+  .verdict-fail, .verdict-critical { color: var(--bad); background: var(--bad-soft); }
+  .verdict-not_assessed { color: var(--muted); background: var(--border-soft); }
+  /* .score isn't a pill, so its verdict classes stay plain foreground color */
+  .score.verdict-pass_excellent, .score.verdict-pass_good { background: none; color: var(--good); }
+  .score.verdict-warning { background: none; color: var(--warn); }
+  .score.verdict-fail, .score.verdict-critical { background: none; color: var(--bad); }
+  .score.verdict-not_assessed { background: none; color: var(--muted); }
+
+  .skipped { color: var(--muted); font-style: italic; }
+
+  .gauge-svg { display: block; overflow: visible; }
+  .gauge-number { font: 700 30px/1 var(--serif); fill: var(--ink); }
+  .gauge-max { font: 650 10.5px var(--sans); fill: var(--muted); letter-spacing: 0.04em; }
+
+  .cat-score {
+    font: 700 15px var(--serif); padding: 2px 10px; border-radius: 7px; font-variant-numeric: tabular-nums;
+  }
+
+  .narrative {
+    font-size: 14.5px; color: var(--text); line-height: 1.6; margin: 0 0 22px;
+    padding: 14px 18px; background: var(--border-soft); border-radius: 10px; border-left: 3px solid var(--accent);
+  }
+
+  .metric-count { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .delta { font-size: 11.5px; font-weight: 700; margin-left: 2px; }
+  .delta-up { color: var(--good); }
+  .delta-down { color: var(--bad); }
+  .delta-flat { color: var(--muted); }
+
+  .mini-bar {
+    display: inline-block; width: 64px; height: 7px; border-radius: 4px; background: var(--border-soft);
+    overflow: hidden; vertical-align: middle; margin-left: 6px;
+  }
+  .mini-bar-fill { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+
+  .sentiment-bar {
+    display: flex; height: 10px; border-radius: 5px; overflow: hidden; width: 100%; max-width: 260px;
+    background: var(--border-soft); margin-top: 6px;
+  }
+  .sentiment-bar span { display: block; height: 100%; }
+  .sentiment-bar .seg-positive { background: var(--good); }
+  .sentiment-bar .seg-neutral { background: var(--muted); opacity: 0.55; }
+  .sentiment-bar .seg-negative { background: var(--bad); }
+  .sentiment-legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .sentiment-legend .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+
+  .rank-chip {
+    display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+    border-radius: 50%; font: 700 11px var(--sans); background: var(--border-soft); color: var(--muted);
+  }
+  .rank-chip.rank-1 { background: var(--accent); color: #fff; }
+
+  @media print {
+    :root {
+      --paper: #ffffff; --surface: #ffffff; --ink: #16161f; --text: #3a3a44; --muted: #6b6b76;
+      --border: #e2e0d8; --border-soft: #eeece5;
+      --accent: #2451c4; --accent-soft: #eef2fc; --accent-ink: #1b3d99;
+      --good: #157a3d; --good-soft: #eaf6ee;
+      --warn: #a8590f; --warn-soft: #fbf1e1;
+      --bad: #c31432; --bad-soft: #fbe9ec;
+    }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
+    .print-hint, .report-topbar { display: none; }
+    body { max-width: none; padding: 0; }
+    .card { box-shadow: none; break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style>
+{% block extra_style %}{% endblock %}
+</head>
+<body>
+  <div class="report-topbar"></div>
+  <p class="print-hint">
+    <span class="brandmark">Open AEO</span>
+    <span>Use your browser's Print (Ctrl/Cmd+P) → Save as PDF to export.</span>
+  </p>
+  {% block content %}{% endblock %}
+</body>
+</html>

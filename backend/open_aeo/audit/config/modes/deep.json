@@ -1,0 +1,12 @@
+{
+  "id": "deep",
+  "name": "Deep",
+  "target_time_seconds": null,
+  "max_pages": 500,
+  "js_rendering": true,
+  "tiers_included": ["fast", "full"],
+  "severities_included": ["critical", "high", "medium", "low"],
+  "external_api_call_budget": null,
+  "competitive_benchmarking": true,
+  "llm_answer_simulation": true
+}

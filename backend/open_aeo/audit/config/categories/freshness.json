@@ -1,0 +1,109 @@
+{
+  "id": "freshness",
+  "name": "Freshness & Maintenance",
+  "weight": 4,
+  "rationale": {
+    "why_it_matters": "Stale content erodes trust and citation likelihood; both AI grounding tools and search engines factor recency, especially for fast-moving topics.",
+    "llm_use": "Grounded LLM tools weigh recency when multiple sources make similar claims.",
+    "search_engine_use": "Freshness is a long-standing ranking factor, particularly for time-sensitive queries.",
+    "answer_engine_use": "Prefer visibly current sources for anything price/feature/version-sensitive."
+  },
+  "checks": [
+    {
+      "id": "date_modified_accuracy",
+      "description": "dateModified reflects a real content change, not a fake bump.",
+      "expected_value": "Matches actual diff history.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.75,
+      "depends_on": ["date_published_modified"],
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "dateModified is bumped without any corresponding real content change (a common gaming pattern engines can detect).",
+        "business_impact": "Fake-freshness signals can be discounted or penalized once detected, undermining trust in dateModified sitewide.",
+        "how_to_fix": "Only update dateModified when content is genuinely revised.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "publishing_cadence",
+      "description": "Consistent publishing output over time, without long dead periods.",
+      "expected_value": "Regular cadence.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "crawler",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.85,
+      "modes": ["deep"],
+      "recommendation_template": {
+        "root_cause": "Publishing has long dead periods or an inconsistent cadence.",
+        "business_impact": "Minor — an active-maintenance signal more than a direct citation driver.",
+        "how_to_fix": "Establish a sustainable, consistent publishing cadence.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "stale_content_detection",
+      "description": "Outdated stats, examples, or screenshots are flagged.",
+      "expected_value": "None detected on sampled pages.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "llm_classifier",
+      "evidence_type": "extracted_object",
+      "scoring_type": "penalty_curve",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.6,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Content references outdated statistics, screenshots, or examples that no longer reflect current reality.",
+        "business_impact": "Visibly stale content undermines trust and can lead engines to prefer fresher competing sources.",
+        "how_to_fix": "Audit flagged pages and update outdated references.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "changelog_presence",
+      "description": "A visible record of what changed and when, for product/docs content.",
+      "expected_value": "Present for product/docs content.",
+      "severity": "low",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No changelog or update log found for product/documentation content.",
+        "business_impact": "A changelog is a direct, structured freshness signal for both users and engines.",
+        "how_to_fix": "Publish and maintain a changelog for product/documentation updates.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "broken_link_rate",
+      "description": "Internal and external links stay valid over time.",
+      "expected_value": "<2% broken links.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "crawler",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "A meaningful share of internal/external links are broken.",
+        "business_impact": "Broken links degrade crawl completeness and read as unmaintained content.",
+        "how_to_fix": "Run a link audit and fix or remove broken links.",
+        "estimated_effort": "M"
+      }
+    }
+  ]
+}

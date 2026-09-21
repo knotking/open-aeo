@@ -1,0 +1,108 @@
+{
+  "id": "performance",
+  "name": "Technical Performance",
+  "weight": 3,
+  "rationale": {
+    "why_it_matters": "Slow or unreliable pages degrade crawl completeness (crawl budget) and rendering success for JS-heavy sites — an enabling factor, not a primary AEO differentiator, hence the low weight.",
+    "llm_use": "Slow pages can time out during retrieval/grounding fetches, silently excluding them from consideration.",
+    "search_engine_use": "Core Web Vitals are a direct, if minor, ranking factor.",
+    "answer_engine_use": "Fetch timeouts affect real-time browsing-enabled answer engines the same way."
+  },
+  "checks": [
+    {
+      "id": "core_web_vitals",
+      "description": "Field or lab Core Web Vitals (LCP/INP/CLS).",
+      "expected_value": "Within 'Good' thresholds.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "performance_analyzer",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.85,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "One or more Core Web Vitals fall outside the 'Good' threshold band.",
+        "business_impact": "A minor ranking factor for search; mostly affects reliability of fetch/render for AI tools that time out on slow pages.",
+        "how_to_fix": "Address the specific failing metric (image optimization for LCP, main-thread work for INP, layout stability for CLS).",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "mobile_responsiveness",
+      "description": "The page renders correctly on a mobile viewport.",
+      "expected_value": "No layout/content issues.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "js_renderer",
+      "evidence_type": "screenshot",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.85,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Layout or content breaks on mobile viewport sizes.",
+        "business_impact": "Mobile-unfriendly pages are penalized by mobile-first indexing and degrade user trust.",
+        "how_to_fix": "Fix the specific layout issues found at mobile breakpoints.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "page_weight_load_time",
+      "description": "Reasonable payload size and time-to-first-byte.",
+      "expected_value": "Within category benchmark.",
+      "severity": "low",
+      "tier": "fast",
+      "engine": "crawler",
+      "evidence_type": "count",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Page payload size or TTFB is above the category benchmark.",
+        "business_impact": "Slow initial response increases the odds of a fetch timeout during retrieval.",
+        "how_to_fix": "Reduce payload size and improve server response time.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "render_blocking_resources",
+      "description": "Minimal render-blocking JS/CSS.",
+      "expected_value": "Below the benchmark count.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "performance_analyzer",
+      "evidence_type": "count",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.85,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Multiple render-blocking JS/CSS resources delay first paint.",
+        "business_impact": "Minor — contributes to Core Web Vitals and overall load reliability.",
+        "how_to_fix": "Defer or inline critical render-blocking resources.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "https_tls_grade",
+      "description": "Modern TLS configuration.",
+      "expected_value": "A grade or equivalent.",
+      "severity": "low",
+      "tier": "fast",
+      "engine": "crawler",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "TLS configuration uses outdated protocols/ciphers.",
+        "business_impact": "Minor — a baseline security/trust hygiene signal.",
+        "how_to_fix": "Update server TLS configuration to modern standards.",
+        "estimated_effort": "S"
+      }
+    }
+  ]
+}

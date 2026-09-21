@@ -1,0 +1,12 @@
+{
+  "id": "standard",
+  "name": "Standard",
+  "target_time_seconds": 120,
+  "max_pages": 25,
+  "js_rendering": true,
+  "tiers_included": ["fast", "full"],
+  "severities_included": ["critical", "high", "medium", "low"],
+  "external_api_call_budget": 10,
+  "competitive_benchmarking": false,
+  "llm_answer_simulation": false
+}

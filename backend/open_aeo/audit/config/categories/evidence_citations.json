@@ -1,0 +1,127 @@
+{
+  "id": "evidence_citations",
+  "name": "Evidence & Citations",
+  "weight": 14,
+  "rationale": {
+    "why_it_matters": "The ultimate outcome metric — does the domain actually get cited or mentioned when AI engines answer real questions in its problem space.",
+    "llm_use": "LLMs with web grounding (Gemini grounding, ChatGPT browsing, Perplexity) select citable sources by authority, extractability, and freshness combined.",
+    "search_engine_use": "Search engines use citation-adjacent signals (backlinks, mentions) as ranking inputs, though this category is scoped to AI-citation specifically, not classic link equity.",
+    "answer_engine_use": "Measured directly: does the domain URL appear as a footnote/source in a generated answer."
+  },
+  "checks": [
+    {
+      "id": "citation_rate",
+      "description": "Percent of sampled, domain-relevant buyer questions where a grounded LLM response cites this domain.",
+      "expected_value": "≥30% citation rate.",
+      "severity": "critical",
+      "tier": "full",
+      "engine": "llm_grounding_client",
+      "evidence_type": "url_list",
+      "scoring_type": "linear",
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.65,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Grounded LLM responses to relevant buyer questions rarely or never include this domain as a cited source.",
+        "business_impact": "The domain is effectively invisible in AI-assisted buyer research for its own product category.",
+        "how_to_fix": "Publish comparison/evaluation content directly answering the uncited questions; strengthen Structured Semantics and Entity Authority so grounded engines have confident, citable facts to draw from.",
+        "estimated_effort": "L"
+      }
+    },
+    {
+      "id": "brand_mention_rate",
+      "description": "Percent of sampled questions where the brand is mentioned at all, cited or not.",
+      "expected_value": "≥60% mention rate.",
+      "severity": "high",
+      "tier": "full",
+      "engine": "llm_grounding_client",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.65,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "The brand doesn't come up at all in most grounded responses to relevant questions, even without a citation.",
+        "business_impact": "If the brand isn't even mentioned, it's outside the model's consideration set entirely for this category.",
+        "how_to_fix": "Increase off-site presence (directories, press, community discussion) and on-site entity clarity so the brand enters the model's retrieved context.",
+        "estimated_effort": "L"
+      }
+    },
+    {
+      "id": "competitor_share_of_voice",
+      "description": "Domain's citation/mention share relative to named competitors across the same sampled questions.",
+      "expected_value": "At least a proportional share — 1/(number of competitors + 1).",
+      "severity": "high",
+      "tier": "full",
+      "engine": "llm_grounding_client",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.65,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Named competitors are cited substantially more often than this domain across the same question set.",
+        "business_impact": "Buyers using AI research tools are systematically steered toward competitors instead.",
+        "how_to_fix": "Identify the specific questions where competitors win and close the underlying content/evidence gap for each.",
+        "estimated_effort": "L"
+      }
+    },
+    {
+      "id": "organic_community_mention_rate",
+      "description": "Rate of organic mentions in Reddit/forum discussions found via domain-free, problem-space queries.",
+      "expected_value": "≥1 organic mention per 5 relevant threads found.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "reddit_client",
+      "evidence_type": "url_list",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.7,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Domain-free searches for this problem space return active discussion, but this brand rarely comes up organically in it.",
+        "business_impact": "Community discussion increasingly feeds AI answer engines directly; absence here compounds the citation-rate gap.",
+        "how_to_fix": "Participate authentically in relevant community discussion; earn organic recommendations rather than seeding them artificially.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "third_party_citation_diversity",
+      "description": "Number of distinct citation source types referencing the domain (review sites, press, directories, forums).",
+      "expected_value": "≥3 distinct source types.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "search_api",
+      "evidence_type": "url_list",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.75,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Citations, where they exist, come from a single narrow source type.",
+        "business_impact": "Diverse citation sources are a stronger, harder-to-game authority signal than volume from one source.",
+        "how_to_fix": "Pursue coverage across distinct source types: reviews, press, directories, and community.",
+        "estimated_effort": "L"
+      }
+    },
+    {
+      "id": "onpage_source_attribution",
+      "description": "Author/organization is clearly identifiable as the source of claims made on the page.",
+      "expected_value": "Byline and organization clearly present near claims.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Claims on the page aren't clearly attributed to an identifiable author or organization.",
+        "business_impact": "Unattributed claims are weaker citation candidates for engines favoring identifiable sources.",
+        "how_to_fix": "Add a visible byline and organization attribution near substantive claims.",
+        "estimated_effort": "S"
+      }
+    }
+  ]
+}

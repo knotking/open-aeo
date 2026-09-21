@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-aeo.dev/schemas/audit-category.json",
+  "title": "AuditCategoryDefinition",
+  "type": "object",
+  "required": ["id", "name", "weight", "rationale", "checks"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "name": { "type": "string" },
+    "weight": { "type": "number", "minimum": 0, "maximum": 100 },
+    "rationale": {
+      "type": "object",
+      "required": ["why_it_matters", "llm_use", "search_engine_use", "answer_engine_use"],
+      "properties": {
+        "why_it_matters": { "type": "string" },
+        "llm_use": { "type": "string" },
+        "search_engine_use": { "type": "string" },
+        "answer_engine_use": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "https://open-aeo.dev/schemas/audit-check.json" }
+    }
+  },
+  "additionalProperties": false
+}

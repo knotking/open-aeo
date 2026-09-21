@@ -1,0 +1,149 @@
+{
+  "id": "trust_eeat",
+  "name": "Trust & Credibility (E-E-A-T)",
+  "weight": 6,
+  "rationale": {
+    "why_it_matters": "Experience/expertise/authoritativeness/trust signals are a credibility gate both search and answer engines apply before surfacing content.",
+    "llm_use": "LLMs weigh apparent trustworthiness when choosing between competing sources to cite.",
+    "search_engine_use": "E-E-A-T is an explicit part of Google's quality rater guidelines and ranking systems.",
+    "answer_engine_use": "Prefer verifiably-sourced, credible content over anonymous or unattributed claims."
+  },
+  "checks": [
+    {
+      "id": "author_bio_credentials",
+      "description": "Visible author bio with relevant credentials on expertise-sensitive content.",
+      "expected_value": "Present on expertise-sensitive content.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "text_snippet",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.9,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Expertise-sensitive content has no visible author bio or credentials.",
+        "business_impact": "Anonymous or uncredentialed content is a weaker trust/citation candidate, especially for specialized topics.",
+        "how_to_fix": "Add author bios with relevant credentials to expertise-sensitive content.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "about_team_page_depth",
+      "description": "Real team information, not a generic placeholder.",
+      "expected_value": "Named individuals with real bios.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "text_snippet",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.75,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "The About/Team page is generic or missing named individuals.",
+        "business_impact": "A thin About page reads as low-trust to both users and quality-signal-sensitive engines.",
+        "how_to_fix": "Publish a real team page with named individuals and genuine bios.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "contact_info_address",
+      "description": "Verifiable contact info, consistent with schema/NAP data.",
+      "expected_value": "Present and consistent.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No verifiable contact info or physical address found on the site.",
+        "business_impact": "Missing contact info is a classic low-trust signal for both users and quality raters.",
+        "how_to_fix": "Publish clear, verifiable contact info consistent with Organization/LocalBusiness schema.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "https_certificate_validity",
+      "description": "The entire site is served over valid HTTPS with no mixed content.",
+      "expected_value": "Valid certificate, no mixed content.",
+      "severity": "critical",
+      "tier": "fast",
+      "engine": "crawler",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "critical_gate": true,
+      "gate_floor": 20,
+      "gate_cap": 40,
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "The site has an invalid/expired certificate, or serves mixed HTTP/HTTPS content.",
+        "business_impact": "A basic, table-stakes trust signal — its absence is a hard credibility failure for most engines and users.",
+        "how_to_fix": "Fix the certificate and eliminate any mixed-content resources.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "privacy_policy_terms_presence",
+      "description": "Privacy policy and terms are linked and accessible.",
+      "expected_value": "Present, linked from the footer.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No privacy policy or terms of service linked from the site.",
+        "business_impact": "A baseline legitimacy signal; its absence reads as unprofessional or unfinished.",
+        "how_to_fix": "Publish and link a privacy policy and terms of service from the site footer.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "verifiable_reviews_testimonials",
+      "description": "Reviews/testimonials are traceable to a real, attributed source.",
+      "expected_value": "Sourced, with platform attribution.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "llm_classifier",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.65,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Testimonials appear on the site without any verifiable source or platform attribution.",
+        "business_impact": "Unsourced testimonials read as fabricated and can actively hurt trust rather than help it.",
+        "how_to_fix": "Attribute testimonials to real, verifiable sources (e.g. link to the original review platform).",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "editorial_fact_check_disclosure",
+      "description": "Clear disclosure of how content is reviewed/updated, for YMYL-adjacent content.",
+      "expected_value": "Present for YMYL-adjacent content.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "html_parser",
+      "evidence_type": "text_snippet",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.85,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No editorial or fact-checking process is disclosed for content that touches health/finance/safety-adjacent topics.",
+        "business_impact": "YMYL-adjacent content without editorial disclosure faces extra scrutiny from quality-sensitive systems.",
+        "how_to_fix": "Add a visible editorial policy/fact-check disclosure for relevant content.",
+        "estimated_effort": "S"
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "id": "structured_semantics",
+  "name": "Structured Semantics",
+  "weight": 13,
+  "rationale": {
+    "why_it_matters": "Machine-readable structured data removes ambiguity — it's the difference between an LLM inferring facts from prose and reading them directly.",
+    "llm_use": "LLMs parse JSON-LD as ground truth, reducing hallucination risk on entity/attribute facts.",
+    "search_engine_use": "Used for rich results and Knowledge Panel eligibility.",
+    "answer_engine_use": "Used for direct fact extraction (price, rating, author, dates) without parsing prose."
+  },
+  "checks": [
+    {
+      "id": "organization_schema",
+      "description": "Organization JSON-LD present on the homepage.",
+      "expected_value": "Present with name, url, logo, and sameAs.",
+      "severity": "critical",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "critical_gate": true,
+      "gate_floor": 20,
+      "gate_cap": 40,
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No Organization JSON-LD block found on the homepage.",
+        "business_impact": "LLMs and search engines have no unambiguous, structured statement of who this company is — they must infer it from prose, increasing hallucination risk and reducing Knowledge Panel eligibility.",
+        "how_to_fix": "Add an Organization JSON-LD block to the homepage <head> with name, url, logo, and sameAs links to verified profiles.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "article_schema",
+      "description": "Article/BlogPosting JSON-LD present on content pages.",
+      "expected_value": "Present with headline, author, and datePublished.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Content pages lack Article/BlogPosting schema.",
+        "business_impact": "Content pages without Article schema are less eligible for rich results and harder for engines to attribute correctly.",
+        "how_to_fix": "Add Article/BlogPosting JSON-LD to content pages with headline, author, and datePublished.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "faqpage_schema",
+      "description": "FAQPage JSON-LD matches the visible FAQ content on the page.",
+      "expected_value": "Present, ≥90% match to visible Q/A pairs.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.9,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Visible FAQ content has no matching FAQPage schema, or the schema is out of sync with what's displayed.",
+        "business_impact": "Without matching schema, FAQ content can't be reliably extracted as structured Q/A by engines.",
+        "how_to_fix": "Add or synchronize FAQPage JSON-LD so every visible Q/A pair has a matching schema entry.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "product_schema",
+      "description": "Product/SoftwareApplication JSON-LD, where applicable to the business.",
+      "expected_value": "Present with name, offers, and aggregateRating.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No Product or SoftwareApplication schema found despite the business selling a product.",
+        "business_impact": "Pricing, ratings, and offer facts aren't machine-readable, so engines can't cite them confidently.",
+        "how_to_fix": "Add Product or SoftwareApplication JSON-LD with name, offers, and aggregateRating where genuine ratings exist.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "breadcrumblist_schema",
+      "description": "BreadcrumbList JSON-LD matches the actual navigation path.",
+      "expected_value": "Present and accurate.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "depends_on": ["breadcrumb_presence_accuracy"],
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No BreadcrumbList schema, or it doesn't match the real navigation path.",
+        "business_impact": "Minor — mostly affects rich-result breadcrumb display and page-hierarchy clarity for crawlers.",
+        "how_to_fix": "Add BreadcrumbList JSON-LD matching the visible breadcrumb trail.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "author_schema",
+      "description": "Author/Person JSON-LD linked from Article schema.",
+      "expected_value": "Present with name and sameAs.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.95,
+      "depends_on": ["article_schema"],
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Article schema has no linked Person schema for the author.",
+        "business_impact": "Weakens author-level E-E-A-T signals and entity disambiguation for bylined content.",
+        "how_to_fix": "Add Person JSON-LD for each author, linked from their Article schema, with sameAs to a real profile.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "publisher_schema",
+      "description": "Publisher JSON-LD linked from Article schema.",
+      "expected_value": "Present with name and logo.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.95,
+      "depends_on": ["article_schema"],
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Article schema has no linked Publisher (Organization) schema.",
+        "business_impact": "Weakens the link between content and the organization publishing it in structured data.",
+        "how_to_fix": "Add a publisher property to Article schema referencing the Organization schema.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "date_published_modified",
+      "description": "datePublished and dateModified are present and plausible.",
+      "expected_value": "Both present; dateModified is on or after datePublished; neither is future-dated.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "datePublished or dateModified is missing, implausible, or a stale placeholder value.",
+        "business_impact": "Date signals feed freshness assessments engines use to prefer current content.",
+        "how_to_fix": "Populate accurate datePublished/dateModified and keep dateModified genuinely current.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "sameas_completeness",
+      "description": "Organization schema links to verified external profiles via sameAs.",
+      "expected_value": "≥3 verified sameAs links (e.g. LinkedIn, Crunchbase, Wikidata).",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "url_list",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.9,
+      "depends_on": ["organization_schema"],
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Organization schema has few or no sameAs links to external verified profiles.",
+        "business_impact": "sameAs links are the primary bridge from on-site schema to off-site Knowledge Graph confidence.",
+        "how_to_fix": "Add sameAs links to LinkedIn, Crunchbase, Wikidata, and other verified brand profiles.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "localbusiness_schema",
+      "description": "LocalBusiness JSON-LD, where applicable.",
+      "expected_value": "Present with address, geo, and hours.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.95,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No LocalBusiness schema despite the business having a physical presence.",
+        "business_impact": "Local-intent queries and map/panel eligibility depend on this schema.",
+        "how_to_fix": "Add LocalBusiness JSON-LD with accurate address, geo coordinates, and hours.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "structured_data_validity",
+      "description": "No schema.org validator errors across sampled pages.",
+      "expected_value": "Zero validation errors.",
+      "severity": "critical",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "count",
+      "scoring_type": "penalty_curve",
+      "critical_gate": true,
+      "gate_floor": 20,
+      "gate_cap": 40,
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "One or more JSON-LD blocks fail schema.org validation (malformed JSON, missing required properties, wrong types).",
+        "business_impact": "Invalid schema can be silently ignored by parsers, meaning it provides none of the intended benefit despite being present.",
+        "how_to_fix": "Run all JSON-LD through a validator and fix every reported error.",
+        "estimated_effort": "S"
+      }
+    }
+  ]
+}

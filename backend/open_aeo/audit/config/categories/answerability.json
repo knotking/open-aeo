@@ -1,0 +1,167 @@
+{
+  "id": "answerability",
+  "name": "Answerability",
+  "weight": 16,
+  "rationale": {
+    "why_it_matters": "Whether content is structured as directly extractable answers is the single largest determinant of whether an AI engine surfaces or cites a page in a generated response.",
+    "llm_use": "LLMs performing retrieval-augmented generation extract short, self-contained answer spans; content written as direct Q→A is dramatically more extractable than narrative prose.",
+    "search_engine_use": "Search engines use nearly identical extraction logic for featured snippets and AI Overviews.",
+    "answer_engine_use": "Answer engines (Perplexity, ChatGPT Search) prioritize pages with a clear declarative answer near the top, under headers matching query intent."
+  },
+  "checks": [
+    {
+      "id": "direct_answer_opening",
+      "description": "First ~100 words directly answer the page's primary query.",
+      "expected_value": "A single-sentence direct answer within the first 100 words.",
+      "severity": "critical",
+      "tier": "fast",
+      "engine": "llm_classifier",
+      "evidence_type": "text_snippet",
+      "scoring_type": "binary",
+      "critical_gate": false,
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.7,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "The page opens with framing, marketing copy, or context-setting instead of a direct answer to its primary query.",
+        "business_impact": "Extractive answer engines skip pages that bury the answer — the opening paragraph is disproportionately what gets pulled into generated responses.",
+        "how_to_fix": "Rewrite the opening 1-2 sentences to directly state the answer/definition before any framing.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "question_formatted_headers",
+      "description": "H2/H3 headers phrased as real user questions.",
+      "expected_value": "≥30% of H2/H3s are question-phrased and query-relevant.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "count",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.9,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Headers describe topics ('Features') rather than the questions users actually ask ('What features does X include?').",
+        "business_impact": "Question-phrased headers are what LLMs match against query intent when selecting a passage to extract.",
+        "how_to_fix": "Rewrite key section headers as the actual question they answer.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "faq_block_presence",
+      "description": "Visible FAQ section matching FAQPage schema.",
+      "expected_value": "Present, and matched to schema entries.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "html_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.9,
+      "depends_on": ["faqpage_schema"],
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No visible FAQ block was found, or it doesn't match a corresponding FAQPage schema block.",
+        "business_impact": "FAQ-formatted content is one of the highest-yield formats for direct AI citation.",
+        "how_to_fix": "Add a visible FAQ section covering the page's most common related questions, backed by FAQPage schema.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "query_intent_coverage_breadth",
+      "description": "Page addresses multiple realistic sub-questions in its topic space, not just one narrow angle.",
+      "expected_value": "Covers ≥3 distinct sub-intents for its topic.",
+      "severity": "high",
+      "tier": "full",
+      "engine": "llm_classifier",
+      "evidence_type": "extracted_object",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.65,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Page addresses only one narrow angle of its topic, missing adjacent sub-questions users actually ask.",
+        "business_impact": "Narrow pages get cited for only one query pattern instead of an entire cluster of related ones.",
+        "how_to_fix": "Expand the page (or add linked sections) to cover the identified missing sub-intents.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "definition_clarity",
+      "description": "Core term is defined in one clear sentence near the top of the page.",
+      "expected_value": "Clear, unambiguous definition present.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "llm_classifier",
+      "evidence_type": "text_snippet",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.7,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "The page never explicitly defines its own core subject in plain language.",
+        "business_impact": "LLMs unfamiliar with a niche term rely on the page itself to ground the definition — without one, they're less likely to cite it confidently.",
+        "how_to_fix": "Add a one-sentence, jargon-free definition of the core term near the top of the page.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "answer_conciseness",
+      "description": "Ratio of extractable single-sentence answers to total content.",
+      "expected_value": "≥1 extractable answer per ~150 words.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "embedding_similarity",
+      "evidence_type": "ratio",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.6,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Content is written in long, multi-clause paragraphs with few standalone extractable claims.",
+        "business_impact": "Dense prose is harder for extractive systems to pull a clean citable answer from.",
+        "how_to_fix": "Break key claims into standalone sentences that read correctly out of context.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "comparison_table_list_use",
+      "description": "Tabular or list format used for inherently comparative or stepwise content.",
+      "expected_value": "Present wherever content is comparative (e.g. vs. competitors, pricing tiers, steps).",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "dom_parser",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.85,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Comparative or stepwise content is written as prose paragraphs instead of a table or ordered list.",
+        "business_impact": "Structured formats are both easier to extract and more likely to be rendered directly in an AI answer.",
+        "how_to_fix": "Convert comparison/step content into a table or numbered list.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "tldr_summary_presence",
+      "description": "Explicit summary/TL;DR box near the top of long-form content.",
+      "expected_value": "Present on content over ~800 words.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "html_parser",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.9,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Long-form content has no upfront summary for readers or extractive systems to key off of.",
+        "business_impact": "Minor — a nice-to-have extraction shortcut, not a hard requirement.",
+        "how_to_fix": "Add a short TL;DR/summary box at the top of long articles.",
+        "estimated_effort": "S"
+      }
+    }
+  ]
+}

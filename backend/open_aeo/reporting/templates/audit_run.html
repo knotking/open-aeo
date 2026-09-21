@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% import "_macros.html" as macros %}
+{% block title %}Audit Framework Report — {{ company_domain }}{% endblock %}
+{% block content %}
+<p class="eyebrow">Audit Framework Report</p>
+<h1>{{ company_name }}</h1>
+<p class="subtitle">{{ company_domain }} — {{ mode }} mode — run #{{ run_id }} — generated {{ generated_at | dt }}</p>
+
+<div class="meta-row">
+  <span>Audit run at: <strong>{{ created_at | dt }}</strong></span>
+  <span>Competitors: <strong>{{ competitors | join(", ") if competitors else "—" }}</strong></span>
+</div>
+
+<!-- 1. Metrics -->
+<h2>Metrics</h2>
+<div class="card hero-card">
+  {{ macros.score_gauge(overall_score, overall_verdict) }}
+  <div class="hero-metrics">
+    <span class="badge verdict-{{ overall_verdict }}">{{ overall_verdict | replace("_", " ") }}</span>
+  </div>
+</div>
+
+<!-- 2. Highlights -->
+<h2>Highlights</h2>
+{% if recommendations %}
+  {% for r in recommendations %}
+  {% set sev_class = "verdict-fail" if r.severity in ("critical", "high") else ("verdict-warning" if r.severity == "medium" else "") %}
+  <div class="card" style="border-left: 4px solid var({{ '--bad' if r.severity in ('critical', 'high') else ('--warn' if r.severity == 'medium' else '--border') }});">
+    <span class="badge {{ sev_class }}">{{ r.severity }}</span><span class="badge">{{ r.category_id | replace("_", " ") }}</span><span class="badge">effort: {{ r.estimated_effort }}</span><span class="badge">check +{{ r.expected_score_gain_check }} pts</span><span class="badge">category +{{ r.expected_category_score_gain }} pts</span><span class="badge">AI visibility: {{ r.expected_ai_visibility_gain }}</span>
+    <h3>{{ r.title }}</h3>
+    <p><strong>Root cause:</strong> {{ r.root_cause }}</p>
+    <p><strong>Business impact:</strong> {{ r.business_impact }}</p>
+    <p><strong>How to fix:</strong> {{ r.how_to_fix }}</p>
+  </div>
+  {% endfor %}
+{% else %}
+<p class="skipped">No findings — every scored check passed.</p>
+{% endif %}
+
+<!-- 3. Detailed data — gated on level: simple reports stop at Highlights above.
+     Undefined/missing level (a direct html.render_audit_run(data) call, e.g. in
+     tests) falls back to full detail, matching the API route's own level="deep"
+     default. -->
+{% if level != "simple" %}
+<h2>Detailed data</h2>
+<h3>Category breakdown</h3>
+{% for cat in categories %}
+<div class="card">
+  <h3>
+    {{ cat.name }} —
+    <span class="cat-score verdict-{{ cat.verdict }}">{{ "%.0f"|format(cat.score) }}</span>
+    <span class="badge">{{ cat.weight }}% weight</span>
+    <span class="badge verdict-{{ cat.verdict }}">{{ cat.verdict | replace("_", " ") }}</span>
+  </h3>
+  {% if cat.checks %}
+  <table>
+    <thead><tr><th style="width: 16%;">Check</th><th style="width: 8%;">Score</th><th style="width: 10%;">Confidence</th><th style="width: 16%;">Status</th><th>Evidence</th></tr></thead>
+    <tbody>
+    {% for c in cat.checks %}
+      <tr>
+        <td>{{ c.check_id | replace("_", " ") }}</td>
+        <td>{{ "%.0f"|format(c.score) if not c.skipped and c.score is not none else "—" }}</td>
+        <td>{{ "%.0f%%"|format(c.confidence * 100) if c.confidence is defined and c.confidence is not none else "—" }}</td>
+        <td>
+          {% if c.skipped %}<span class="skipped">skipped — {{ c.skip_reason }}</span>{% else %}scored{% endif %}
+        </td>
+        <td class="evidence-cell">{{ (c.evidence if c.evidence is defined else none) | evidence }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="skipped">Not assessed — no checks measured in this category.</p>
+  {% endif %}
+</div>
+{% endfor %}
+
+{% if citation_findings %}
+<h3>Questions tested</h3>
+<p class="subtitle">Every buyer question asked (grounded in crawled site content, never naming the company), and how each engine responded.</p>
+{% for cf in citation_findings %}
+<div class="card">
+  <p>{{ cf.question }}</p>
+  <div class="meta-row" style="margin-bottom: 0;">
+    {% for engine, result in cf.engines.items() %}
+    <span>{{ engine }}:
+      {% if result.mentioned %}<span class="badge verdict-pass_good">mentioned</span>{% else %}<span class="badge">not mentioned</span>{% endif %}
+      {% if result.cited %}<span class="badge verdict-pass_good">cited</span>{% endif %}
+    </span>
+    {% endfor %}
+  </div>
+  {% for engine, result in cf.engines.items() %}
+    {% if result.cited_urls %}
+    <p class="skipped" style="margin-bottom: 0;">{{ engine }} cited: {% for u in result.cited_urls %}<a href="{{ u }}" target="_blank" rel="noopener">{{ u }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if result.competitor_mentioned %}
+    <p class="skipped" style="margin-bottom: 0;">{{ engine }} also mentioned: {{ result.competitor_mentioned | join(", ") }}</p>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endfor %}
+{% endif %}
+
+<h3>URLs visited</h3>
+<p class="subtitle">Every external URL this run fetched or was cited against, and what it was for.</p>
+{% if visited_urls %}
+<table>
+  <thead><tr><th>URL</th><th>Purpose</th><th>Outcome</th></tr></thead>
+  <tbody>
+  {% for v in visited_urls %}
+    <tr>
+      <td><a href="{{ v.url }}" target="_blank" rel="noopener">{{ v.url }}</a></td>
+      <td>{{ v.purpose }}</td>
+      <td>{{ v.outcome }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="skipped">No external URLs recorded for this run.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

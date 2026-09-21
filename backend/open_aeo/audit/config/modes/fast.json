@@ -1,0 +1,10 @@
+{
+  "id": "fast",
+  "name": "Fast",
+  "target_time_seconds": 30,
+  "max_pages": 5,
+  "js_rendering": false,
+  "tiers_included": ["fast"],
+  "severities_included": ["critical", "high", "medium", "low"],
+  "external_api_call_budget": 0
+}

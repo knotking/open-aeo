@@ -1,0 +1,47 @@
+/* Chart-specific tokens, layered on top of the app-wide tokens already declared in
+   src/index.css (--bg, --text, --text-h, --muted, --border). Hex values are the
+   dataviz skill's validated default categorical palette (references/palette.md),
+   assigned in fixed slot order — never reassigned per-chart, never cycled:
+   slot 1 blue, slot 2 green, slot 3 magenta, slot 4 yellow. Re-validated against
+   scripts/validate_palette.js for every subset actually used here (see
+   docs/functional_requirements or the plan this shipped from for the exact runs). */
+
+:root {
+  --series-1: #2a78d6; /* blue   — AEO discoverability, Audit trend, single-hue bars */
+  --series-2: #008300; /* green  — AEO citation_rate, status: approved */
+  --series-3: #e87ba4; /* magenta — AEO authority */
+  --series-4: #eda100; /* yellow — status: pending */
+  --chart-grid: #e1e0d9; /* hairline gridline, one step off surface */
+  --chart-baseline: #c3c2b7; /* axis / zero line */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --series-1: #3987e5;
+    --series-2: #008300;
+    --series-3: #d55181;
+    --series-4: #c98500;
+    --chart-grid: #2c2c2a;
+    --chart-baseline: #383835;
+  }
+}
+
+/* Explicit theme choice (see index.css) always wins over the OS preference above —
+   dark mode here is selected, not just an automatic flip, per the dataviz skill. */
+:root[data-theme="light"] {
+  --series-1: #2a78d6;
+  --series-2: #008300;
+  --series-3: #e87ba4;
+  --series-4: #eda100;
+  --chart-grid: #e1e0d9;
+  --chart-baseline: #c3c2b7;
+}
+
+:root[data-theme="dark"] {
+  --series-1: #3987e5;
+  --series-2: #008300;
+  --series-3: #d55181;
+  --series-4: #c98500;
+  --chart-grid: #2c2c2a;
+  --chart-baseline: #383835;
+}

@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    env_file:
+      - ./backend/.env
+    command: uvicorn open_aeo.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      # Anonymous volume so the container's own node_modules (installed at build
+      # time, for Linux) isn't shadowed by the host bind mount above — the host's
+      # node_modules (if any) may be built for a different OS/architecture.
+      - /app/node_modules
+    depends_on:
+      - backend

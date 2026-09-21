@@ -1,0 +1,150 @@
+{
+  "id": "entity_authority",
+  "name": "Entity Authority",
+  "weight": 11,
+  "rationale": {
+    "why_it_matters": "Whether the brand exists as a recognized, disambiguated entity independent of its own website — the strongest signal that reduces an LLM's uncertainty about whether this is a real, citable thing.",
+    "llm_use": "LLMs ground entity mentions against training-data and retrieval knowledge; a well-established entity gets cited with more confidence than an ungrounded name.",
+    "search_engine_use": "Entity graphs drive Knowledge Panel eligibility.",
+    "answer_engine_use": "Entity disambiguation decides whether a name in a query means this specific company."
+  },
+  "checks": [
+    {
+      "id": "wikidata_entry",
+      "description": "A verified Wikidata item exists for the entity.",
+      "expected_value": "Present, with claims populated (industry, founding date, etc.).",
+      "severity": "high",
+      "tier": "full",
+      "engine": "knowledge_graph_client",
+      "evidence_type": "extracted_object",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.85,
+      "depends_on": ["sameas_completeness"],
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No Wikidata item found for this entity.",
+        "business_impact": "Wikidata is a primary structured source many LLMs and Google's Knowledge Graph draw entity facts from directly.",
+        "how_to_fix": "Create a Wikidata item for the organization with verifiable claims and cite reliable sources.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "wikipedia_page",
+      "description": "The entity is notable enough for a non-stub Wikipedia article.",
+      "expected_value": "Present, substantive, not a stub.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "knowledge_graph_client",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "bonus": true,
+      "bonus_points": 5,
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No Wikipedia article exists for this entity, or it's a thin stub.",
+        "business_impact": "A strong Wikipedia presence is one of the highest-confidence entity-grounding signals available to LLMs.",
+        "how_to_fix": "This is earned, not purchased — focus on independent notability (press coverage, third-party sources) rather than direct promotion.",
+        "estimated_effort": "L"
+      }
+    },
+    {
+      "id": "knowledge_panel_presence",
+      "description": "A Google Knowledge Panel appears for brand-name queries.",
+      "expected_value": "Present, with correct facts.",
+      "severity": "high",
+      "tier": "full",
+      "engine": "search_api",
+      "evidence_type": "screenshot",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.85,
+      "modes": ["deep"],
+      "recommendation_template": {
+        "root_cause": "No Knowledge Panel appears for the brand, or it shows incorrect/incomplete facts.",
+        "business_impact": "The Knowledge Panel is the clearest visible signal that a search engine has confidently identified this as a real entity.",
+        "how_to_fix": "Strengthen Organization schema, sameAs links, and Wikidata/Wikipedia presence — Knowledge Panel eligibility is a downstream effect, not directly controllable.",
+        "estimated_effort": "L"
+      }
+    },
+    {
+      "id": "sameas_cross_verification",
+      "description": "External profiles linked via sameAs are live and consistent with the brand identity.",
+      "expected_value": "All sameAs links resolve (200 OK) and match the brand.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "crawler",
+      "evidence_type": "ratio",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.9,
+      "depends_on": ["sameas_completeness"],
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "One or more sameAs links are broken, redirected, or don't actually match this brand.",
+        "business_impact": "A broken sameAs link is worse than none — it actively undermines entity-consistency signals.",
+        "how_to_fix": "Audit and fix every sameAs link so each resolves to a live, matching profile.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "brand_name_consistency",
+      "description": "Brand name is spelled and used consistently across the site and external profiles.",
+      "expected_value": "≥95% consistency across sampled mentions.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "entity_extractor",
+      "evidence_type": "extracted_object",
+      "scoring_type": "linear",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.75,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "The brand name appears with inconsistent capitalization, punctuation, or variants across the site and profiles.",
+        "business_impact": "Inconsistent naming fragments entity confidence — engines may treat variants as separate, weaker entities.",
+        "how_to_fix": "Standardize the exact brand name string across the site, schema, and all external profiles.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "third_party_directory_presence",
+      "description": "Listed on relevant category directories (G2, Capterra, Crunchbase, or industry-specific equivalents).",
+      "expected_value": "Present on ≥2 relevant directories.",
+      "severity": "medium",
+      "tier": "full",
+      "engine": "search_api",
+      "evidence_type": "url_list",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.8,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Few or no listings on category-relevant third-party directories.",
+        "business_impact": "Directory listings are both a citation source and a Knowledge Graph reinforcement signal.",
+        "how_to_fix": "Claim and complete profiles on the directories most relevant to this product category.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "backlink_authority_proxy",
+      "description": "Referring-domain diversity/quality as a proxy for external authority.",
+      "expected_value": "Above the category median on an external SEO index.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "search_api",
+      "evidence_type": "count",
+      "scoring_type": "bucketed",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.7,
+      "modes": ["deep"],
+      "recommendation_template": {
+        "root_cause": "Referring-domain count/quality is below the category median.",
+        "business_impact": "A weak general authority proxy; correlates with (but doesn't directly drive) AI citation likelihood.",
+        "how_to_fix": "Pursue genuine third-party coverage rather than link-building for its own sake.",
+        "estimated_effort": "L"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{# Shared across agent_run.html/audit_run.html/property.html so the one score-ring
+   visual stays identical everywhere a headline overall_score appears. Pure SVG +
+   CSS (no JS) so it renders the same in a browser tab and in print-to-PDF export —
+   the circumference is a fixed constant (2*pi*52) since the radius never varies,
+   only stroke-dashoffset moves to represent the score. #}
+{% macro score_gauge(score, verdict) %}
+{% set circ = 326.73 %}
+{% set pct = (score or 0) / 100 %}
+{% set offset = circ * (1 - pct) %}
+<svg width="120" height="120" viewBox="0 0 130 130" class="gauge-svg" role="img" aria-label="Overall score {{ '%.0f'|format(score or 0) }} out of 100, {{ verdict | replace('_', ' ') }}">
+  <circle cx="65" cy="65" r="52" fill="none" stroke="var(--border)" stroke-width="11"></circle>
+  <circle cx="65" cy="65" r="52" fill="none" stroke="currentColor" stroke-width="11"
+    stroke-linecap="round" stroke-dasharray="{{ circ }} {{ circ }}" stroke-dashoffset="{{ '%.2f'|format(offset) }}"
+    transform="rotate(-90 65 65)" class="verdict-{{ verdict }}" style="background: none;"></circle>
+  <text x="65" y="61" text-anchor="middle" class="gauge-number">{{ "%.0f"|format(score or 0) }}</text>
+  <text x="65" y="80" text-anchor="middle" class="gauge-max">/ 100</text>
+</svg>
+{% endmacro %}
+
+{# value is a delta in percentage points (may be negative); None renders nothing —
+   used when there's no previous run to compare against. #}
+{% macro delta_indicator(value) %}
+{% if value is not none %}
+{% if value > 0 %}<span class="delta delta-up">▲ {{ '%.1f'|format(value) }}pt</span>
+{% elif value < 0 %}<span class="delta delta-down">▼ {{ '%.1f'|format(value|abs) }}pt</span>
+{% else %}<span class="delta delta-flat">flat</span>
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{# pct is a 0-1 fraction. #}
+{% macro mini_bar(pct) %}
+<span class="mini-bar"><span class="mini-bar-fill" style="width: {{ ((pct or 0) * 100) | round(1) }}%;"></span></span>
+{% endmacro %}
+
+{# sentiment is a brand_sentiment dict ({positive,neutral,negative}_{pct,count}, classified_count) —
+   renders nothing when classified_count is 0/missing, same "don't fabricate a 0% bar
+   for data that doesn't exist yet" reasoning as elsewhere in this report. #}
+{% macro sentiment_bar(sentiment) %}
+{% if sentiment and sentiment.classified_count %}
+<div class="sentiment-bar">
+  <span class="seg-positive" style="width: {{ (sentiment.positive_pct * 100) | round(2) }}%;"></span>
+  <span class="seg-neutral" style="width: {{ (sentiment.neutral_pct * 100) | round(2) }}%;"></span>
+  <span class="seg-negative" style="width: {{ (sentiment.negative_pct * 100) | round(2) }}%;"></span>
+</div>
+<div class="sentiment-legend">
+  <span><span class="dot" style="background: var(--good);"></span>{{ sentiment.positive_count }} positive</span>
+  <span><span class="dot" style="background: var(--muted); opacity: 0.55;"></span>{{ sentiment.neutral_count }} neutral</span>
+  <span><span class="dot" style="background: var(--bad);"></span>{{ sentiment.negative_count }} negative</span>
+</div>
+{% endif %}
+{% endmacro %}

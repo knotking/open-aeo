@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% import "_macros.html" as macros %}
+{% block title %}AEO Report — {{ company_domain }}{% endblock %}
+{% block content %}
+<p class="eyebrow">AEO Intelligence Report</p>
+<h1>{{ company_name }}</h1>
+<p class="subtitle">{{ company_domain }} — run #{{ run_id }} — generated {{ generated_at | dt }}</p>
+
+<div class="meta-row">
+  <span>Status: <strong>{{ status }}</strong></span>
+  <span>Started: <strong>{{ started_at | dt }}</strong></span>
+  <span>Completed: <strong>{{ completed_at | dt }}</strong></span>
+  <span>Competitors: <strong>{{ competitors | join(", ") if competitors else "—" }}</strong></span>
+  <span>Engines queried: <strong>{{ engines | join(", ") if engines else "—" }}</strong></span>
+</div>
+
+{% if not analyst_report %}
+<div class="card">
+  <p class="skipped">
+    {% if status == "running" %}
+    Analysis is still in progress — the executive report generates as the run's final stage, after the AEO
+    findings and technical audit both complete.
+    {% elif status == "failed" %}
+    This run failed before an executive report could be generated. See the error below.
+    {% else %}
+    No executive report was generated for this run — the analysis stage may not have had an LLM provider
+    configured, or the generation call didn't return a usable result. The underlying findings are still
+    available via <code>?format=json</code>.
+    {% endif %}
+  </p>
+  {% if error %}<p class="skipped">Error: {{ error }}</p>{% endif %}
+</div>
+{% else %}
+{% set r = analyst_report %}
+
+<!-- 1. Executive Snapshot -->
+<h2>Executive Snapshot</h2>
+{% set overall_v = r.overall_score | analyst_verdict %}
+<div class="card hero-card">
+  {{ macros.score_gauge(r.overall_score, overall_v.css_class) }}
+  <div class="hero-metrics">
+    <span class="badge verdict-{{ overall_v.css_class }}" style="font-size: 13px; padding: 4px 14px;">
+      AI Visibility Score: {{ r.overall_score }}/100 — {{ overall_v.label }}
+    </span>
+  </div>
+</div>
+
+<table>
+  <thead><tr><th style="width: 24%;">Dimension</th><th style="width: 12%;">Score</th><th>What it means</th></tr></thead>
+  <tbody>
+    {% for dim_key, dim_label in [
+      ("retrieval", "Retrieval"), ("intent_coverage", "Intent Coverage"),
+      ("evidence_strength", "Evidence Strength"), ("content_integrity", "Content Integrity"),
+      ("freshness", "Freshness"),
+    ] %}
+    {% set dim = r[dim_key] %}
+    {% set dim_v = dim.score | analyst_verdict %}
+    <tr>
+      <td><strong>{{ dim_label }}</strong></td>
+      <td><span class="badge verdict-{{ dim_v.css_class }}">{{ dim.score }} · {{ dim_v.label }}</span></td>
+      <td>{{ dim.explanation }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- 2. AI Visibility -->
+<h2>AI Visibility</h2>
+<div class="card">
+  <div class="meta-row" style="margin-bottom: 12px;">
+    <span>Brand Visibility: <strong>{{ r.ai_visibility.brand_visibility_pct }}%</strong></span>
+    <span>Citation Rate: <strong>{{ r.ai_visibility.citation_rate_pct }}%</strong></span>
+    <span>Citation Share: <strong>{{ r.ai_visibility.citation_share_pct }}%</strong></span>
+    <span>Competitor benchmark: <strong>{{ r.ai_visibility.competitor_benchmark_name }} — {{ r.ai_visibility.competitor_benchmark_score }}</strong></span>
+  </div>
+  <p class="narrative" style="margin-bottom: 0;">{{ r.ai_visibility.whats_happening }}</p>
+</div>
+
+<!-- 3. Biggest Gaps -->
+<h2>Biggest Gaps</h2>
+{% for gap in r.biggest_gaps %}
+<div class="card" style="border-left: 4px solid var(--bad);">
+  <h3>{{ gap.title }}</h3>
+  <p><strong>Why it matters:</strong> {{ gap.why_it_matters }}</p>
+  <p class="skipped">Evidence: {{ gap.evidence }}</p>
+</div>
+{% endfor %}
+
+<!-- 4. Top Opportunities -->
+<h2>Top Opportunities</h2>
+{% for opp in r.top_opportunities %}
+<div class="card">
+  <div class="meta-row" style="margin-bottom: 8px;">
+    <span class="rank-chip {{ 'rank-1' if loop.index == 1 else '' }}">{{ loop.index }}</span>
+    <span class="badge verdict-{{ 'pass_good' if opp.impact | lower == 'high' else ('warning' if opp.impact | lower == 'medium' else '') }}">Impact: {{ opp.impact }}</span>
+    <span class="badge">Effort: {{ opp.effort }}</span>
+  </div>
+  <h3>{{ opp.action }}</h3>
+  <p><strong>Why:</strong> {{ opp.why }}</p>
+  <p><strong>Do this:</strong> {{ opp.do_this }}</p>
+</div>
+{% endfor %}
+
+<!-- 5. Questions You're Losing -->
+<h2>Questions You're Losing</h2>
+{% if r.losing_questions %}
+<table>
+  <thead><tr><th style="width: 40%;">Buyer Question</th><th style="width: 25%;">Who Wins Today</th><th>Why</th></tr></thead>
+  <tbody>
+  {% for q in r.losing_questions %}
+    <tr>
+      <td>{{ q.question }}</td>
+      <td>{{ q.who_wins_today }}</td>
+      <td>{{ q.why }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="skipped">No commercially important buyer questions were found where a competitor wins and {{ company_name }} doesn't.</p>
+{% endif %}
+
+<!-- 6. 30-Day AEO Plan -->
+<h2>30-Day AEO Plan</h2>
+<div class="card">
+  <p><strong>Fix:</strong> {{ r.thirty_day_plan.fix }}</p>
+  <p><strong>Create:</strong> {{ r.thirty_day_plan.create }}</p>
+  <p style="margin-bottom: 0;"><strong>Build:</strong> {{ r.thirty_day_plan.build }}</p>
+</div>
+{% endif %}
+{% endblock %}

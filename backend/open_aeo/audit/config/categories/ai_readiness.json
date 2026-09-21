@@ -1,0 +1,131 @@
+{
+  "id": "ai_readiness",
+  "name": "AI Readiness",
+  "weight": 8,
+  "rationale": {
+    "why_it_matters": "Distinct from generic crawlability — whether the site has deliberately made itself accessible and legible to AI agents/crawlers specifically, not just traditional search bots.",
+    "llm_use": "Training/retrieval crawlers (GPTBot, ClaudeBot, Google-Extended, PerplexityBot) respect their own robots directives, which many sites block by default or by accident.",
+    "search_engine_use": "Traditional search crawlers are typically already allowed; this category is about the newer AI-specific crawler class.",
+    "answer_engine_use": "Increasingly look for llms.txt-style machine-readable context as a trust/clarity signal."
+  },
+  "checks": [
+    {
+      "id": "llms_txt_presence",
+      "description": "A machine-readable site summary exists at /llms.txt.",
+      "expected_value": "Present and well-formed.",
+      "severity": "high",
+      "tier": "fast",
+      "engine": "crawler",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.75,
+      "confidence_default": 0.95,
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No /llms.txt file found.",
+        "business_impact": "llms.txt is an emerging convention giving AI agents a concise, authoritative summary instead of forcing inference from full-page crawls.",
+        "how_to_fix": "Publish a well-formed /llms.txt summarizing the site's purpose, key pages, and content.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "ai_crawler_allowlist",
+      "description": "robots.txt does not block major AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended).",
+      "expected_value": "All major AI crawlers explicitly allowed or not blocked.",
+      "severity": "critical",
+      "tier": "fast",
+      "engine": "heuristic",
+      "evidence_type": "extracted_object",
+      "scoring_type": "linear",
+      "critical_gate": true,
+      "gate_floor": 20,
+      "gate_cap": 40,
+      "check_weight_within_category": 1.0,
+      "confidence_default": 0.95,
+      "depends_on": ["robots_txt_validity"],
+      "modes": ["quick", "fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "robots.txt blocks one or more major AI crawlers (commonly GPTBot and/or Google-Extended).",
+        "business_impact": "A blocked AI crawler makes the site structurally invisible to that crawler's retrieval/training pipeline regardless of content quality — a hard gate, not a ranking nuance.",
+        "how_to_fix": "Remove Disallow rules for major AI crawlers in robots.txt, scoping any restrictions to genuinely sensitive paths only.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "rss_json_feed_availability",
+      "description": "A machine-readable content feed (RSS/JSON) exists and is current.",
+      "expected_value": "Present, up to date.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "crawler",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No RSS/JSON feed found for content updates.",
+        "business_impact": "Feeds give agents an efficient, structured way to track new/updated content without full re-crawls.",
+        "how_to_fix": "Publish and keep current an RSS or JSON feed of content updates.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "content_licensing_clarity",
+      "description": "A clear statement exists on AI use/reuse of the site's content.",
+      "expected_value": "Present, unambiguous (in either direction).",
+      "severity": "low",
+      "tier": "full",
+      "engine": "llm_classifier",
+      "evidence_type": "text_snippet",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.7,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No clear statement on whether/how AI systems may use this site's content.",
+        "business_impact": "Ambiguity here can lead cautious AI systems to under-use content that would otherwise be fair game to cite.",
+        "how_to_fix": "Publish a clear content-licensing/AI-use statement, in whichever direction fits the business.",
+        "estimated_effort": "S"
+      }
+    },
+    {
+      "id": "structured_content_export",
+      "description": "An API or bulk export of structured content is available.",
+      "expected_value": "Present for content-heavy sites.",
+      "severity": "low",
+      "tier": "full",
+      "engine": "crawler",
+      "evidence_type": "boolean",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.25,
+      "confidence_default": 0.85,
+      "modes": ["standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "No API or structured export endpoint found for the site's content.",
+        "business_impact": "Minor for most sites; matters more for documentation/reference-heavy products where structured access is a real differentiator.",
+        "how_to_fix": "Expose a lightweight API or bulk export for structured content, where it fits the product.",
+        "estimated_effort": "M"
+      }
+    },
+    {
+      "id": "machine_readable_pricing",
+      "description": "Pricing is expressed in schema (Offer/AggregateOffer), not only images or prose.",
+      "expected_value": "Present for commercial sites.",
+      "severity": "medium",
+      "tier": "fast",
+      "engine": "schema_parser",
+      "evidence_type": "extracted_object",
+      "scoring_type": "binary",
+      "check_weight_within_category": 0.5,
+      "confidence_default": 0.9,
+      "modes": ["fast", "standard", "deep"],
+      "recommendation_template": {
+        "root_cause": "Pricing is shown only in prose or images, with no structured Offer schema.",
+        "business_impact": "Engines can't confidently answer 'how much does this cost' without structured pricing data.",
+        "how_to_fix": "Add Offer/AggregateOffer JSON-LD reflecting actual current pricing.",
+        "estimated_effort": "S"
+      }
+    }
+  ]
+}
